@@ -1,0 +1,2323 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="UTF-R" />
+    <title>SharksHub Side Navigation Bar</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    <link href='https://unpkg.com/boxicons@2.0.7/css/boxicons.min.css' rel='stylesheet' />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel='stylesheet' />
+    <link href='https://fonts.googleapis.com?family=Dosis:600' rel='stylesheet' type='text/css' />
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@900&display=swap" rel="stylesheet" />
+    
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/velocity-animate@2.0/velocity.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/velocity-animate@2.0/velocity.ui.min.js"></script>
+
+    <style>
+        /* Body no longer starts at opacity 0 */
+        body {
+            transition: opacity 0.5s ease-out;
+            font-size: 1.3em;
+            color: #fff;
+            background: #000; 
+            overflow: auto;
+            font-family: 'Roboto', sans-serif; /* Using Roboto as base, Poppins will override in Hub */
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+        }
+
+        /* --- GENERAL STYLES (From Sharks Hub) --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Poppins", sans-serif;
+        }
+
+        /* ----------------------------------------------------- */
+        /* --- LOADER SCREEN STYLES (FROM NEON ARTICLE FILE) --- */
+        /* ----------------------------------------------------- */
+        #loader-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 1;
+            /* Keep background black */
+            background: #000;
+            /* Transition speed for the fade-out */
+            transition: opacity 0.5s ease-out;
+        }
+
+        #loader-content {
+            height: 150px; /* Increased height for subtext */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            width: 80%;
+            max-width: 600px;
+            position: relative; 
+            text-align: center;
+        }
+
+        /* 🦈 SHARK FIN (THE MOVING PART) */
+        #loader-icon {
+            display: none; 
+            font-size: 55px; 
+            font-weight: 700;
+            color: #00c3ff;
+            text-shadow: 0 0 5px #00c3ff, 0 0 15px #007bff;
+            animation: moveShark 4s forwards; 
+            position: absolute; 
+            top: 23px; 
+            margin-left: -20px; 
+        }
+
+        /* 🫧 BUBBLES FROM THE SHARK FIN 🫧 */
+        #loader-icon::before {
+            content: '';
+            position: absolute;
+            width: 3px; 
+            height: 3px;
+            border-radius: 50%;
+            background-color: transparent; 
+            box-shadow: 0 0 4px 1px #00c3ff; 
+            bottom: -10px; 
+            left: 50%; 
+            transform: translateX(-50%);
+            animation: bubbleStream 4s infinite linear; 
+            opacity: 0; 
+            z-index: -1; 
+        }
+
+        @keyframes bubbleStream {
+            0% { transform: translate(-50%, 0) scale(0.5); opacity: 0; box-shadow: 0 0 4px 1px #00c3ff; }
+            20% { opacity: 0.5; transform: translate(-50%, -5px) scale(0.7); }
+            40% { opacity: 0.8; transform: translate(-50%, -10px) scale(0.9); box-shadow: 0 0 6px 2px #00c3ff; }
+            60% { opacity: 0.5; transform: translate(-50%, -15px) scale(1); }
+            80% { opacity: 0.2; transform: translate(-50%, -20px) scale(1.1); }
+            100% { transform: translate(-50%, -25px) scale(1.2); opacity: 0; box-shadow: 0 0 8px 3px #00c3ff; }
+        }
+
+
+        /* ✏️ SHARKSHUB TEXT (THE STATIC PART) */
+        #logo-text {
+            /* ⭐️ Removed absolute positioning, will stack normally */
+            font-size: 1.5em; 
+            font-weight: 900;
+            color: #00c3ff; 
+            text-shadow: 0 0 5px #00c3ff, 0 0 15px #007bff;
+            margin: 0; 
+            padding: 0;
+            z-index: 2; 
+        }
+        
+        /* ⭐️ NEW: LOADER SUBTEXT */
+        #loader-subtext {
+            font-size: 0.7em; /* Smaller text */
+            font-weight: 500;
+            margin-top: 10px;
+            color: transparent; /* led-text class will handle color */
+            white-space: normal;
+        }
+
+
+        /* Defined movement with cubic-bezier to create non-uniform progress */
+        @keyframes moveShark {
+            0% { transform: translateX(-300px); }
+            10% { transform: translateX(-240px); animation-timing-function: cubic-bezier(0.8, 0.0, 1.0, 1.0); }
+            80% { transform: translateX(200px); animation-timing-function: cubic-bezier(0.0, 0.0, 0.2, 1.0); }
+            100% { transform: translateX(300px); }
+        }
+
+        /* Animated Water/Line */
+        #loader-wave {
+            height: 10px; 
+            width: 100%;
+            border-bottom: 2px solid transparent;
+            box-shadow: 0 0 15px rgba(0, 195, 255, 0.9);
+            position: absolute; 
+            bottom: 20px; 
+            overflow: hidden;
+            background-color: #000000;
+        }
+
+        /* Wave pattern SVG */
+        #loader-wave::before {
+            content: "";
+            position: absolute;
+            top: -10px;
+            left: 0;
+            width: 300%;
+            height: 20px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 10" preserveAspectRatio="none"><path fill="%2300c3ff" opacity="0.8" d="M0,0 Q25,10 50,0 T100,0 V10 H0 Z" /></svg>') repeat-x;
+            background-size: 50px 20px;
+            animation: waveMotion 4s linear infinite;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* This is the blue "fill" that animates under the wave */
+        #loader-wave::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 0; 
+            background-color: #00c3ff; 
+            animation: fillWave 4s forwards; 
+            z-index: 0; 
+        }
+
+        /* Applied the dynamic progress to the fill animation */
+        @keyframes fillWave {
+            0% { width: 0%; }
+            10% { width: 10%; animation-timing-function: cubic-bezier(0.8, 0.0, 1.0, 1.0); }
+            80% { width: 85%; animation-timing-function: cubic-bezier(0.0, 0.0, 0.2, 1.0); }
+            100% { width: 100%; }
+        }
+
+        @keyframes waveMotion {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50px); }
+        }
+
+        /* ----------------------------------------------------- */
+        /* --- (END OF NEW LOADER STYLES) --- */
+        /* ----------------------------------------------------- */
+
+
+        /* ----------------------------------------------------- */
+        /* --- LED/GLOW STYLES (Blue/Cyan Default) --- */
+        /* ----------------------------------------------------- */
+        .led-text {
+            --color-1: #00c3ff; /* Cyan */
+            --color-2: #007bff; /* Blue */
+            color: transparent;
+            text-shadow: 0 0 1px var(--color-1),
+                0 0 5px var(--color-2),
+                0 0 10px var(--color-2);
+            position: relative;
+            white-space: nowrap;
+        }
+
+        .led-icon {
+            color: #00c3ff !important;
+            text-shadow: 0 0 3px #00c3ff, 0 0 8px #007bff;
+        }
+
+        /* LED Box Style for Settings */
+        .led-box {
+            background-color: rgba(0, 0, 0, 0.8);
+            border: 1px solid #007bff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 123, 255, 0.5),
+                0 0 20px rgba(0, 195, 255, 0.3);
+            min-height: 150px;
+            color: rgba(255, 255, 255, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-weight: 500;
+            transition: transform 0.3s ease;
+            cursor: pointer;
+            text-decoration: none; /* Added for <a> tags */
+        }
+        
+        .led-box .bx { /* Tweak icon size in boxes */
+             font-size: 2.2em;
+             margin-bottom: 10px;
+        }
+
+        .led-box:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 15px rgba(0, 123, 255, 0.8),
+                0 0 30px rgba(0, 195, 255, 0.5);
+        }
+        
+        /* ⭐️ NEW: Settings Group Styling */
+        .settings-group {
+            width: 100%;
+            margin-bottom: 40px;
+        }
+        
+        .settings-group h2 {
+            font-size: 1.5em; /* Smaller than main heading */
+            color: #00c3ff;
+            text-shadow: 0 0 5px #00c3ff;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #007bff;
+        }
+
+        .settings-option {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .settings-option label {
+            font-size: 1.1em;
+            font-weight: 500;
+            margin-bottom: 10px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* ⭐️ NEW: Styled Select Button (Replaces <select>) ⭐️ */
+        .styled-select-button {
+            width: 100%;
+            max-width: 300px;
+            padding: 10px;
+            background-color: rgba(0, 30, 60, 0.5);
+            border: 1px solid #007bff;
+            border-radius: 6px;
+            color: white;
+            font-size: 1em;
+            font-weight: 500;
+            cursor: pointer;
+            outline: none;
+            box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: space-between; /* To space out text and icon */
+            align-items: center;
+        }
+        
+        .styled-select-button:hover {
+            border-color: #00c3ff;
+            box-shadow: 0 0 10px #00c3ff, 0 0 15px rgba(0, 195, 255, 0.5);
+        }
+
+        /* ⭐️ DEPRECATED: Old Select Dropdown Styles (No longer used)
+        .styled-select { ... }
+        .styled-select:hover, .styled-select:focus { ... }
+        .styled-select option { ... }
+        */
+
+        /* ⭐️ NEW: Custom Neon Blue Modal (For ZoneOut) ⭐️ */
+        .custom-neon-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 400px; /* Smaller than other popups */
+            background-color: #0a0a2a; /* Dark blue/black background */
+            border: 2px solid #00c3ff; /* 🎨 FIXED: Was #00ffff */
+            border-radius: 10px;
+            box-shadow: 0 0 20px #00c3ff, 0 0 30px #007bff; /* 🎨 FIXED: Matched app theme */
+            color: white;
+            padding: 20px;
+            z-index: 950; /* Above overlay, below ZoneOut screen */
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .custom-neon-modal h3 {
+            font-size: 1.5em;
+            text-align: center;
+            margin-bottom: 10px;
+            color: #00c3ff; /* 🎨 FIXED: Was #00ffff */
+        }
+        
+        /* --- 🎨 FIXED MODAL BUTTONS 🎨 --- */
+        .custom-neon-modal .modal-option {
+            padding: 12px;
+            background-color: transparent; /* ⭐️ Make hollow */
+            border: 2px solid #007bff; /* ⭐️ 2px border */
+            color: #00c3ff; /* ⭐️ Neon blue text */
+            text-shadow: 0 0 5px #007bff, 0 0 10px #00c3ff; /* ⭐️ Neon glow */
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 600; /* ⭐️ Increased weight */
+            font-size: 1em; /* ⭐️ Slightly larger text */
+            transition: all 0.3s ease;
+            width: 100%; /* ⭐️ Ensure full width */
+            box-sizing: border-box; /* ⭐️ Ensure padding doesn't break width */
+        }
+        
+        .custom-neon-modal .modal-option:hover {
+            background-color: rgba(0, 123, 255, 0.2); /* ⭐️ Neon blue fill on hover */
+            border-color: #00c3ff; /* ⭐️ Match hover border */
+            box-shadow: 0 0 8px #00c3ff, 0 0 15px #00c3ff; /* ⭐️ Match hover glow */
+            color: #fff; /* ⭐️ Keep text bright */
+            text-shadow: none; /* ⭐️ Remove glow when filled */
+        }
+        
+        /* Style for the 'active' option */
+        .custom-neon-modal .modal-option.active {
+             background-color: #00c3ff; /* ⭐️ Bright neon fill */
+             color: #0a0a2a; /* ⭐️ Dark text for contrast */
+             font-weight: 700;
+             border-color: #00c3ff; /* 🎨 FIXED: Was #00ffff */
+             text-shadow: none; /* ⭐️ No text shadow on solid background */
+             box-shadow: 0 0 8px #00c3ff, 0 0 15px #00c3ff; /* ⭐️ Add glow */
+        }
+        /* --- 🎨 END OF FIX 🎨 --- */
+
+        .custom-neon-modal .setting-button {
+            margin-top: 10px;
+            width: 100%;
+        }
+
+
+        /* ⭐️ NEW: Styled Setting Buttons */
+        .setting-button {
+            background-color: transparent; /* Make hollow */
+            border: 2px solid #007bff; /* Blue border */
+            color: #00c3ff; /* Neon blue text */
+            text-shadow: 0 0 5px #007bff, 0 0 10px #00c3ff;
+            padding: 10px 20px;
+            font-weight: 600;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        .setting-button:hover {
+            background-color: rgba(0, 123, 255, 0.2); /* Neon blue fill on hover */
+            box-shadow: 0 0 8px #00c3ff, 0 0 15px #00c3ff;
+        }
+        
+        /* Red "Clear" button */
+        .setting-button.clear-btn {
+            border-color: #d9001b; /* Neon Red border */
+            color: #ff4500; /* Neon red text */
+            text-shadow: 0 0 5px #d9001b, 0 0 10px #ff4500;
+        }
+        .setting-button.clear-btn:hover {
+            background-color: rgba(217, 0, 27, 0.2); /* Neon red fill on hover */
+            box-shadow: 0 0 8px #ff4500, 0 0 15px #ff4500;
+        }
+        
+        #panic-key-display {
+            display: inline-block;
+            margin-top: 10px;
+            color: rgba(255, 255, 255, 0.7);
+            font-style: italic;
+            transition: color 0.3s ease;
+        }
+        
+        /* ⭐️ NEW: Timed out/failed text style */
+        #panic-key-display.failed {
+            color: #ff4500; /* Neon red */
+        }
+
+
+        /* ----------------------------------------------------- */
+        /* --- SIDEBAR STYLES (FIXED WITH GLOWING EDGE) --- */
+        /* ----------------------------------------------------- */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 260px;
+            background: #1a1a1a;
+            z-index: 100;
+            transition: all 0.5s ease;
+            border-right: 2px solid #007bff;
+            box-shadow: 2px 0 10px rgba(0, 123, 255, 0.7);
+        }
+
+        .sidebar.close {
+            width: 78px;
+        }
+        
+        /* NEW: Class for Fullscreen Hide */
+        .sidebar.hidden {
+            width: 0;
+            min-width: 0;
+            left: -260px;
+            visibility: hidden;
+        }
+
+        .sidebar .logo-details {
+            height: 60px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            background: #1a1a1a;
+            position: relative;
+            padding: 0 10px;
+            overflow: hidden;
+        }
+
+        /* Full Logo Name */
+        .sidebar .logo-details .logo_name {
+            font-family: 'Dosis', Helvetica, Arial, sans-serif;
+            font-weight: 600;
+            font-size: 26px;
+            color: white;
+            text-transform: uppercase;
+            animation: neonGlow 2s infinite alternate cubic-bezier(0.455, 0.030, 0.515, 0.955);
+            transition: all 0.5s ease;
+            margin-left: 10px;
+            opacity: 1;
+            white-space: nowrap;
+        }
+
+        /* Icon for Closed Sidebar - The '𓂁' symbol */
+        .sidebar .logo-details .sidebar-icon-closed {
+            position: absolute;
+            left: 18px;
+            top: 15px;
+            font-size: 35px;
+            font-weight: 700;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            --color-1: #00c3ff;
+            --color-2: #007bff;
+            color: transparent;
+            text-shadow: 0 0 1px var(--color-1),
+                0 0 5px var(--color-2),
+                0 0 10px var(--color-2);
+        }
+
+        /* Control visibility when sidebar is closed */
+        .sidebar.close .logo-details .logo_name {
+            opacity: 0;
+            pointer-events: none;
+            margin-left: 0;
+        }
+
+        .sidebar.close .logo-details .sidebar-icon-closed {
+            opacity: 1;
+            transform: scale(1.15);
+            left: 21px; 
+            top: 13px; 
+        }
+
+        /* Truffled Credit Style */
+        .sidebar .logo-details .credit-text {
+            position: absolute;
+            bottom: 2px;
+            right: 40px;
+            font-size: 10px;
+            color: #00c3ff;
+            text-shadow: 0 0 2px #00c3ff;
+            font-weight: 400;
+            opacity: 1;
+            transition: opacity 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .sidebar.close .logo-details .credit-text {
+            opacity: 0;
+        }
+
+        .sidebar .logo-details .bx-menu {
+            color: #007bff;
+            font-size: 35px;
+            cursor: pointer;
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 101;
+        }
+
+        .sidebar.close .logo-details .bx-menu {
+            right: 20px;
+        }
+
+        @keyframes neonGlow {
+            0% { text-shadow: 0 0 5px rgba(255, 255, 255, .8), 0 0 10px rgba(66, 220, 219, .8), 0 0 20px rgba(66, 220, 219, .5); }
+            100% { text-shadow: 0 0 1px rgba(255, 255, 255, .8), 0 0 5px rgba(66, 220, 219, .8), 0 0 10px rgba(66, 220, 219, .5); }
+        }
+
+        /* --- WAVE DIVIDER STYLES --- */
+        .wave-divider {
+            height: 10px;
+            width: 100%;
+            border-bottom: 2px solid transparent;
+            box-shadow: 0 2px 8px rgba(0, 123, 255, 0.9);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .wave-divider::before {
+            content: "";
+            position: absolute;
+            top: -10px;
+            left: 0;
+            width: 300%;
+            height: 20px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 10" preserveAspectRatio="none"><path fill="%2300c3ff" opacity="0.8" d="M0,0 Q25,10 50,0 T100,0 V10 H0 Z" /></svg>') repeat-x;
+            background-size: 50px 20px;
+            animation: waveMotion 4s linear infinite;
+        }
+
+        .sidebar .nav-links {
+            height: 100%;
+            padding: 20px 0 150px 0;
+            overflow: auto;
+            background: radial-gradient(circle at top, rgba(0, 30, 60, 0.8) 0%, rgba(0, 0, 0, 0.8) 100%);
+        }
+        
+        .sidebar .nav-links li a i {
+            height: 50px;
+            min-width: 78px;
+            line-height: 50px;
+            text-align: center;
+            font-size: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar .nav-links li a {
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            height: 50px;
+            transition: all 0.4s ease;
+            white-space: nowrap;
+            opacity: 1;
+        }
+
+        .sidebar .nav-links li a:hover {
+            background: rgba(0, 195, 255, 0.1);
+        }
+        
+        .sidebar.close .nav-links li a .link_name {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* ----------------------------------------------------- */
+        /* --- ACTIVE LINK INDICATOR STYLES --- */
+        /* ----------------------------------------------------- */
+        .sidebar .nav-links li .active-link {
+            background-color: rgba(0, 123, 255, 0.2);
+            border-left: 4px solid #00c3ff;
+            box-shadow: inset 0 0 10px rgba(0, 195, 255, 0.3);
+        }
+
+        /* Profile details */
+        .sidebar .profile-details {
+            position: fixed;
+            bottom: 0;
+            width: 260px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #222222;
+            padding: 12px 0;
+            transition: all 0.5s ease;
+        }
+
+        /* ----------------------------------------------------- */
+        /* --- CONTENT AREA & OVERLAY --- */
+        /* ----------------------------------------------------- */
+        #overlay {
+            position: fixed;
+            top: 0;
+            left: 260px;
+            width: calc(100% - 260px);
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 50;
+            transition: all 0.5s ease;
+            overflow-y: auto;
+        }
+
+        .sidebar.close~#overlay {
+            left: 78px;
+            width: calc(100% - 78px);
+        }
+        
+        #overlay.full-screen-mode {
+            left: 0;
+            width: 100%;
+        }
+
+        .content {
+            color: white;
+            padding: 50px;
+        }
+
+        /* Settings Layout Grid */
+        #settings-view #custom-settings-blocks {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            padding: 0;
+            border: none;
+        }
+
+        /* Galaxy Canvas Styles (Home Background) */
+        #galaxy-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        /* ----------------------------------------------------- */
+        /* --- POPUP STYLES (SHARED) --- */
+        /* ----------------------------------------------------- */
+        #popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 900;
+            transition: opacity 0.3s ease; /* ⭐️ Added transition */
+        }
+
+        /* Shared style for all popups */
+        .popup-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 600px;
+            background-color: #1a1a1a;
+            border: 2px solid #00c3ff;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 195, 255, 0.7), 0 0 40px rgba(0, 123, 255, 0.4);
+            color: white;
+            padding: 30px;
+            z-index: 910;
+            max-height: 80vh;
+            overflow-y: auto;
+            transition: opacity 0.3s ease, transform 0.3s ease; /* ⭐️ Added transition */
+        }
+        
+        .popup-modal h2 {
+            font-size: 2.2em;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .popup-modal .close-button {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 24px;
+            color: #00c3ff;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-weight: bold;
+            transition: color 0.2s;
+        }
+
+        .popup-modal .close-button:hover {
+            color: red;
+        }
+
+        /* --- UPDATES POPUP LIST --- */
+        #updates-popup ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        #updates-popup li {
+            background-color: rgba(0, 30, 60, 0.5);
+            border-left: 4px solid #00c3ff;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+
+        /* --- CONTACT POPUP LIST --- */
+        #contact-popup ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        #contact-popup li {
+            margin-bottom: 10px;
+            border-radius: 5px;
+            background-color: rgba(0, 30, 60, 0.5);
+            transition: background-color 0.3s ease;
+        }
+        #contact-popup li:hover {
+            background-color: rgba(0, 195, 255, 0.1);
+        }
+        #contact-popup li a {
+            display: block;
+            padding: 15px 20px;
+            text-decoration: none;
+            color: white;
+            border-left: 4px solid #00c3ff;
+            font-weight: 500;
+        }
+        #contact-popup li a .contact-text {
+            display: block;
+            font-size: 0.8em;
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 5px;
+        }
+
+        /* ----------------------------------------------------- */
+        /* --- ⭐️ NEW: ZONEOUT OVERLAY STYLES ⭐️ --- */
+        /* ----------------------------------------------------- */
+        #zoneout-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent black */
+            backdrop-filter: blur(10px); /* The blur effect */
+            z-index: 1100; /* On top of everything */
+            display: none; /* Starts hidden */
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        
+        #zoneout-content {
+            text-align: center;
+        }
+        
+        #zoneout-clock {
+            font-size: 6em; /* Large clock */
+            font-weight: 700;
+            margin-bottom: 20px;
+            white-space: normal;
+        }
+        
+        #zoneout-text {
+            font-size: 2em; /* Large text */
+            font-weight: 600;
+            margin-bottom: 40px;
+            white-space: normal;
+        }
+        
+        #zoneout-go-back-btn {
+            background-color: transparent; /* Hollow */
+            border: 2px solid #007bff; /* Blue border */
+            color: #00c3ff; /* Neon blue text */
+            text-shadow: 0 0 5px #007bff, 0 0 10px #00c3ff;
+            padding: 12px 25px;
+            font-weight: 600;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        
+        #zoneout-go-back-btn:hover {
+            background-color: rgba(0, 123, 255, 0.2);
+            box-shadow: 0 0 8px #00c3ff, 0 0 15px #00c3ff;
+        }
+
+        /* ----------------------------------------------------- */
+        /* --- GAME CHOICE MODAL STYLES --- */
+        /* ----------------------------------------------------- */
+        #game-choice-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 400px;
+            background-color: #1a1a1a;
+            border: 2px solid #00c3ff;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 195, 255, 0.7), 0 0 40px rgba(0, 123, 255, 0.4);
+            color: white;
+            padding: 30px;
+            z-index: 910;
+            display: none; /* Starts hidden */
+            text-align: center;
+        }
+
+        #game-choice-modal h3 {
+            font-size: 1.8em;
+            margin-bottom: 25px;
+        }
+
+        #game-choice-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .choice-button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .choice-button:hover {
+            background-color: #00c3ff;
+            box-shadow: 0 0 8px #00c3ff;
+        }
+        
+        #game-choice-modal .close-button {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 24px;
+            color: #00c3ff;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-weight: bold;
+            transition: color 0.2s;
+        }
+
+        #game-choice-modal .close-button:hover {
+            color: red;
+        }
+
+        /* ----------------------------------------------------- */
+        /* --- BROWSER VIEW STYLES --- */
+        /* ----------------------------------------------------- */
+        #browser-view {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 100px);
+        }
+
+        .search-container {
+            display: flex;
+            margin-bottom: 20px;
+            padding: 10px;
+            background-color: rgba(0, 0, 0, 0.7);
+            border: 1px solid #007bff;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0, 195, 255, 0.4);
+        }
+
+        .url-input {
+            flex-grow: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            color: white;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .url-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .go-button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 0 20px;
+            margin-left: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .go-button:hover {
+            background-color: #00c3ff;
+            box-shadow: 0 0 8px #00c3ff;
+        }
+
+        .iframe-container {
+            flex-grow: 1;
+            border: 2px solid #00c3ff;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0, 195, 255, 0.5);
+        }
+
+        #content-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background-color: white;
+        }
+
+        #loading-indicator {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 5;
+            font-size: 1.5em;
+            font-weight: 600;
+        }
+
+        .loading-glow {
+            text-shadow: 0 0 5px #00c3ff, 0 0 15px #007bff, 0 0 25px #007bff;
+        }
+
+        /* ----------------------------------------------------- */
+        /* --- PARTNER BUTTON STYLES --- */
+        /* ----------------------------------------------------- */
+
+        .partner-logo-box {
+            background-color: rgba(0, 0, 0, 0.8);
+            border-radius: 8px;
+            padding: 20px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: fit-content;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .partner-logo-box:hover {
+            transform: translateY(-3px);
+        }
+
+        .partner-logo-box .text-container {
+            display: flex;
+            margin: 0;
+            z-index: 10;
+        }
+
+        .partner-logo-box .text-color {
+            color: transparent;
+            position: relative;
+            white-space: nowrap;
+            font-size: 2.5rem;
+            line-height: 1.1;
+            font-weight: 900;
+            text-transform: uppercase;
+            font-family: "Lato", sans-serif;
+            animation: none;
+        }
+
+        .partner-logo-box .b {
+            -webkit-text-stroke: 3px #000000;
+            -webkit-text-fill-color: transparent;
+            text-shadow: none;
+        }
+
+        .partner-logo-box .text-container:nth-child(2) h1.b {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+        }
+
+        .led-green {
+            border: 1px solid #008000;
+            box-shadow: 0 0 10px rgba(0, 128, 0, 0.5), 0 0 20px rgba(0, 255, 0, 0.3);
+        }
+
+        .led-green:hover {
+            box-shadow: 0 0 15px rgba(0, 128, 0, 0.8), 0 0 30px rgba(0, 255, 0, 0.5);
+        }
+
+        .led-green .text-color {
+            --color-1: #00FF00;
+            --color-2: #008000;
+            text-shadow: 0 0 4px var(--color-1), 0 0 10px var(--color-2), 0 0 20px var(--color-2);
+        }
+
+        .led-purple {
+            border: 1px solid #9400D3;
+            box-shadow: 0 0 10px rgba(148, 0, 211, 0.5), 0 0 20px rgba(191, 0, 255, 0.3);
+        }
+
+        .led-purple:hover {
+            box-shadow: 0 0 15px rgba(148, 0, 211, 0.8), 0 0 30px rgba(191, 0, 255, 0.5);
+        }
+
+        .led-purple .text-color {
+            --color-1: #BF00FF;
+            --color-2: #9400D3;
+            text-shadow: 0 0 4px var(--color-1), 0 0 10px var(--color-2), 0 0 20px var(--color-2);
+        }
+
+        /* ----------------------------------------------------- */
+        /* --- GAMES VIEW STYLES (UPGRADED) --- */
+        /* ----------------------------------------------------- */
+        #game-link-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .game-link {
+            background-color: rgba(0, 0, 0, 0.8);
+            border: 1px solid #007bff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 123, 255, 0.5), 0 0 20px rgba(0, 195, 255, 0.3);
+            min-height: 120px;
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-weight: 500;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            overflow-wrap: break-word;
+        }
+
+        .game-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 15px rgba(0, 123, 255, 0.8), 0 0 30px rgba(0, 195, 255, 0.5);
+            border-color: #00c3ff;
+            background-color: rgba(0, 20, 40, 0.9);
+            color: #ffffff;
+        }
+        
+        /* ----------------------------------------------------- */
+        /* --- 18+ SHARKHUB STYLES (MODIFIED) --- */
+        /* ----------------------------------------------------- */
+        
+        #age-gate .choice-button {
+            background-color: transparent;
+            border: 2px solid #007bff;
+            color: #00c3ff;
+            text-shadow: 0 0 5px #007bff, 0 0 10px #00c3ff;
+            padding: 12px 25px;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        #age-gate .choice-button:hover {
+            background-color: rgba(0, 123, 255, 0.2);
+            box-shadow: 0 0 8px #00c3ff, 0 0 15px #00c3ff;
+        }
+        #age-gate #age-no-btn {
+            border-color: #d9001b;
+            color: #ff4500;
+            text-shadow: 0 0 5px #d9001b, 0 0 10px #ff4500;
+        }
+        #age-gate #age-no-btn:hover {
+            background-color: rgba(217, 0, 27, 0.2);
+            box-shadow: 0 0 8px #ff4500, 0 0 15px #ff4500;
+        }
+
+        .shark-option.led-box {
+            font-size: 1.2em;
+            font-weight: 600;
+            width: 300px;
+        }
+
+        .coming-soon-joke {
+            margin-top: 30px;
+            font-size: 1.2em;
+            color: #ff4500;
+            text-shadow: 0 0 5px #d9001b, 0 0 10px #d9001b;
+            font-style: italic;
+        }
+
+
+        /* ----------------------------------------------------- */
+        /* --- GURA JOKE MODAL STYLES --- */
+        /* ----------------------------------------------------- */
+        #gura-joke-modal {
+            display: none; 
+            position: fixed; 
+            top: 50%; 
+            left: 50%; 
+            transform: translate(-50%, -50%); 
+            z-index: 910; 
+            background-color: #1a1a1a; 
+            border: 2px solid #00c3ff; 
+            border-radius: 10px; 
+            box-shadow: 0 0 20px rgba(0, 195, 255, 0.7); 
+            padding: 20px;
+            text-align: center;
+            max-width: 90vw;
+        }
+
+        #gura-joke-modal img {
+            max-width: 100%;
+            max-height: 80vh;
+            border-radius: 8px;
+            object-fit: contain;
+        }
+
+        #gura-joke-modal .close-button {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 24px;
+            color: #00c3ff;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-weight: bold;
+            transition: color 0.2s;
+            z-index: 911;
+        }
+
+        #gura-joke-modal .close-button:hover {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+    
+    <div id="loader-wrapper">
+      <div id="loader-content">
+          <div id="logo-text">SHARKSHUB</div>
+          <p id="loader-subtext" class="led-text"></p>
+          <div id="loader-icon">
+               <span>𓂄</span> 
+          </div>
+          <div id="loader-wave"></div>
+      </div>
+    </div>
+  
+    <div id="popup-overlay" style="display: none;"></div>
+    
+    <div id="updates-popup" class="popup-modal" style="display: none;">
+        <button class="close-button" onclick="closeUpdatesPopup()">×</button>
+        <h2 class="led-text">📢 SharksHub Update (v3.0)</h2>
+        <p style="color: #00c3ff; margin-bottom: 20px; text-align: center;">*This will now show on every load*</p>
+        <ul>
+            <li>**New Feature: "ZoneOut" Screen!** Added an inactivity timer and a "Panic Key" option in Settings to trigger a new timeout screen.</li>
+            <li>**Feature:** The "ZoneOut" screen features a local timezone clock and blurs the background.</li>
+            <li>**Feature:** Added a 5-second timeout when setting a new Panic Key.</li>
+            <li>**Feature:** The loading screen now shows random, fun messages.</li>
+            <li>**Feature:** Added a "Contact Us" popup in Settings with direct email links.</li>
+            <li>**Feature:** Added a "Join our Discord" button in Settings.</li>
+            <li>**Fix:** The "Partner Program" button in Settings now works.</li>
+        </ul>
+        <p style="color: rgba(255, 255, 255, 0.7); text-align: center; margin-top: 20px;">
+            Thank you for using SharksHub!
+        </p>
+    </div>
+
+    <div id="contact-popup" class="popup-modal" style="display: none;">
+        <button class="close-button">×</button>
+        <h2 class="led-text">📨 Contact Us</h2>
+        <p style="color: rgba(255, 255, 255, 0.7); text-align: center; margin-bottom: 20px;">
+            Need to get in touch? Use one of the options below.
+        </p>
+        <ul>
+            <li>
+                <a href="mailto:lionelshark6@gmail.com">
+                    Contact Me
+                    <span class="contact-text">General inquiries: lionelshark6@gmail.com</span>
+                </a>
+            </li>
+            <li>
+                <a href="mailto:lionelshark6@gmail.com?subject=SharksHub Issue Report">
+                    Report Issue
+                    <span class="contact-text">Found a bug? Let me know.</span>
+                </a>
+            </li>
+            <li>
+                <a href="mailto:lionelshark6@gmail.com?subject=Join SharksHub Inquiry">
+                    Join SharksHub
+                    <span class="contact-text">Interested in joining the team? Send an email!</span>
+                </a>
+            </li>
+            <li>
+                <a href="mailto:lionelshark6@gmail.com?subject=SharksHub Copyright Report">
+                    Report Copyright
+                    <span class="contact-text">Submit a copyright claim.</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+
+    <div id="game-choice-modal">
+        <button class="close-button" id="game-choice-close-btn">×</button>
+        <h3 class="led-text">Open Game</h3>
+        <div id="game-choice-buttons">
+            <button class="choice-button" id="choice-open-browser">Open in Browser</button>
+            <button class="choice-button" id="choice-open-new-tab">Open in New Tab (Blank)</button>
+        </div>
+    </div>
+
+    <div id="gura-joke-modal">
+            <button class="close-button" id="gura-joke-close-btn">×</button>
+            <img src="https://images8.alphacoders.com/125/1254287.png" alt="Gura Gura Joke">
+    </div>
+    
+    <div class="sidebar" id="sidebar">
+        <div class="logo-details">
+            <i class='bx bx-menu'></i>
+            <span class="logo_name">SharksHub</span>
+            <span class="sidebar-icon-closed led-text">𓂁</span>
+            <span class="credit-text">Powered by DogeV4</span>
+        </div>
+
+        <div class="wave-divider"></div>
+
+        <ul class="nav-links">
+            <li data-view="home">
+                <a href="#" id="home-link">
+                    <i class='bx bxs-home led-icon'></i>
+                    <span class="link_name led-text">Home</span>
+                </a>
+            </li>
+
+            <li data-view="games">
+                <a href="#" id="games-link">
+                    <i class='bx bxs-game led-icon'></i>
+                    <span class="link_name led-text">Games</span>
+                </a>
+            </li>
+            
+            <li data-view="browser">
+                <a href="#" id="browser-link">
+                    <i class='bx bx-world led-icon'></i>
+                    <span class="link_name led-text">Browser</span>
+                </a>
+            </li>
+
+            <li data-view="partner">
+                <a href="#" id="partner-link">
+                    <i class='bx bx-handicap led-icon'></i>
+                    <span class="link_name led-text">Partner</span>
+                </a>
+            </li>
+
+            <li data-view="sharkhub-18">
+                <a href="#" id="sharkhub-18-link">
+                    <i class='bx bxs-hot led-icon'></i>
+                    <span class="link_name led-text">SharksFun</span> </a>
+            </li>
+            
+            <li data-view="settings">
+                <a href="#" id="settings-link">
+                    <i class='bx bx-cog led-icon'></i>
+                    <span class="link_name led-text">Setting</span>
+                </a>
+            </li>
+
+            <li>
+                <div class="profile-details">
+                    <div class="profile-content">
+                    </div>
+                    <div class="name-job">
+                        <div class="profile_name led-text">User Name</div>
+                        <div class="job led-text">Developer</div>
+                    </div>
+                    <i class='bx bx-log-out led-icon'></i>
+                </div>
+            </li>
+        </ul>
+    </div>
+
+    <canvas id="galaxy-canvas"></canvas>
+
+    <div id="overlay" class="cover">
+        <div class="content" id="main-content">
+
+            <div id="browser-view" style="display: none;">
+                <h1 class="led-text" style="font-size: 2.5em; margin-bottom: 20px;">
+                    🌎 SharksHub Browser
+                </h1>
+
+                <div class="search-container">
+                    <input type="text" class="url-input" id="url-input"
+                        placeholder="Enter URL (e.g., wikipedia.org) or type 'duckduckgo search term'"
+                        value="https://nathansv4.vercel.app/mobile.html">
+                    <button class="go-button" id="go-button">GO</button>
+
+                    <button class="go-button" id="fullscreen-button"
+                        style="background-color: #007bff; margin-left: 10px;">
+                        Fullscreen: OFF
+                    </button>
+                </div>
+
+                <div class="iframe-container">
+                    <div id="loading-indicator" class="led-text loading-glow">
+                        <i class='bx bx-loader bx-spin' style="font-size: 2em; margin-right: 10px;"></i>
+                        Loading Content...
+                    </div>
+
+                    <iframe id="content-frame" title="Web Browser Content"></iframe>
+                </div>
+            </div>
+
+            <div id="settings-view" style="display: none;">
+                <h1 class="led-text" style="font-size: 2.5em; margin-bottom: 40px;">
+                    ⚙️ System Settings
+                </h1>
+
+                <div class="settings-group">
+                    <h2>Inactivity & Panic</h2>
+                    
+                    <div class="settings-option">
+                        <label for="zoneout-button">"ZoneOut" Time</label>
+                        <div id="zoneout-button" class="styled-select-button">
+                            <span id="zoneout-button-label">Never</span>
+                            <i class='bx bx-chevron-down led-icon' style="font-size: 1.2em;"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-option">
+                        <label>Panic Key</label>
+                        <div>
+                            <button id="set-panic-key-btn" class="setting-button">Set Panic Key</button>
+                            <button id="clear-panic-key-btn" class="setting-button clear-btn">Clear</button>
+                        </div>
+                        <span id="panic-key-display">Current: None</span>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h2>Links & Info</h2>
+                    <div id="custom-settings-blocks">
+                        <div class="led-box" id="updates-settings-box">
+                            <i class='bx bx-history'></i>
+                            Updates / Changelog
+                        </div>
+                        
+                        <div class="led-box" id="partner-settings-box">
+                            <i class='bx bx-handicap'></i>
+                            Partner Program
+                        </div>
+
+                        <div class="led-box" id="contact-settings-box">
+                            <i class='bx bx-envelope'></i>
+                            Contact Us
+                        </div>
+                        
+                        <a href="https://discord.gg/dBBgYeakw" target="_blank" class="led-box" id="discord-settings-box">
+                            <i class='bx bxl-discord-alt'></i>
+                            Join our Discord
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div id="partner-view" style="display: none;">
+                <h1 class="led-text" style="font-size: 2.5em; margin-bottom: 20px;">
+                    🤝 SharksHub Partner Program
+                </h1>
+                <p style="color: rgba(255, 255, 255, 0.7); margin-bottom: 50px;">
+                    Click a logo to visit our partners in the SharksHub Browser.
+                </p>
+
+                <div id="partner-logo-grid" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 30px;">
+                    <a href="#" class="doge-v4-link" style="text-decoration: none;">
+                        <div class="partner-logo-box led-green">
+                            <div class="text-container">
+                                <h1 class="text-color a">DogeV4</h1>
+                            </div>
+                            <div class="text-container">
+                                <h1 class="text-color b">DogeV4</h1>
+                            </div>
+                        </div>
+                    </a>
+                    <a href="#" class="void-network-link" style="text-decoration: none;">
+                        <div class="partner-logo-box led-purple">
+                            <div class="text-container">
+                                <h1 class="text-color a">Void Network</h1>
+                            </div>
+                            <div class="text-container">
+                                <h1 class="text-color b">Void Network</h1>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+            
+            <div id="games-view" style="display: none;">
+                <h1 class="led-text" style="font-size: 2.5em; margin-bottom: 40px;">
+                    🎮 SharksHub Games
+                </h1>
+                <div id="game-link-grid">
+                    <a href="#" class="game-link" data-link="https://arcadehubgaming.github.io/?utm_source=ubghub.org&utm_medium=referral&utm_campaign=ubghub.org">ArcadeHubGaming</a>
+                    <a href="#" class="game-link" data-link="https://blooket1.com/?utm_source=ubghub.org&utm_medium=referral&utm_campaign=ubghub.org">Blooket1</a>
+                    <a href="#" class="game-link" data-link="https://catsploit.pages.dev/">Catsploit</a>
+                    <a href="#" class="game-link" data-link="https://ccported01.onrender.com/?utm_source=ubghub.org&utm_medium=referral&utm_campaign=ubghub.org">CCPorted</a>
+                    <a href="#" class="game-link" data-link="https://murasakiwastaken.vercel.app/?utm_source=ubghub.org&utm_medium=referral&utm_campaign=ubghub.org">Code YouPassed</a>
+                    <a href="#" class="game-link" data-link="https://d3rtzzzsiu7gdr.cloudfront.net/library.html">D3rtzzzsiu7gdr</a>
+                    <a href="#" class="game-link" data-link="https://d3rtzzzsiu7gdr.cloudfront.net/library.html">Darts</a>
+                    <a href="#" class="game-link" data-link="https://raw.githack.com/AlexDuyNguyen/gamesiteallprojects/main/index.html?utm_source=ubghub.org&utm_medium=referral&utm_campaign=ubghub.org">Duck With Goose Skin</a>
+                    <a href="#" class="game-link" data-link="https://duckmath.org/">DuckMath</a>
+                    <a href="#" class="game-link" data-link="https://datacrafted.org/library">Extreme Math</a>
+                    <a href="#" class="game-link" data-link="https://unblocked-games.s3.amazonaws.com/index.html">Freeze Nova</a>
+                    <a href="#" class="game-link" data-link="https://www.friv.cm/?utm_source=ubghub.org&utm_medium=referral&utm_campaign=ubghub.org">Frw</a>
+                    <a href="#" class="game-link" data-link="httpsa://lesson-76.guru/?utm_source=ubghub.org&utm_medium=referral&utm_campaign=ubghub.org">Geo 30</a>
+                    <a href="#" class="game-link" data-link="https://geometry-games.online/">Geometry</a>
+                    <a href="#" class="game-link" data-link="https://thegportal.neocities.org/light">Ghub</a>
+                    <a href="#" class="game-link" data-link="https://www.gn-math.dev/">GN Math</a>
+                    <a href="#" class="game-link" data-link="https://hagoki.com/?utm_source=ubghub.org&utm_medium=referral&utm_campaign=ubghub.org">Hagoki</a>
+                    <a href="#" class="game-link" data-link="https://hahagames.com/">Haha</a>
+                    <a href="#" class="game-link" data-link="https://jordansmath.work/">JordansMath</a>
+                    <a href="#" class="game-link" data-link="https://www.kodub.com/">Kodub</a>
+                    <a href="#" class="game-link" data-link="https://littlegames.gg/">LittleGames</a>
+                    <a href="#" class="game-link" data-link="https://www.minecraftskins.net/">Minecraft Skin Download</a>
+                    <a href="#" class="game-link" data-link="https://pizzaedition.one">PizzaEdition</a>
+                    <a href="#" class="game-link" data-link="https://www.kodub.com/apps/polytrack">Poly Track</a>
+                    <a href="#" class="game-link" data-link="https://prateek-likes-men.vercel.app/">Pulsar</a>
+                    <a href="#" class="game-link" data-link="https://ubghub.org/">Sites</a>
+                    <a href="#" class="game-link" data-link="https://speed-stars.co/?utm_source=ubghub.org&utm_medium=referral&utm_campaign=ubghub.org">Speed Star</a>
+                    <a href="#" class="game-link" data-link="https://subwaysurfersonline.io/">Subway Surfers</a>
+                    <a href="#" class="game-link" data-link="https://totallyscience.co/?utm_source=ubghub.org&utm_medium=referral&utm_campaign=ubghub.org">TotallyScience</a>
+                    <a href="#" class="game-link" data-link="https://ttg.cool/">TT Games</a>
+                    <a href="#" class="game-link" data-link="https://unblockedgames76.gitlab.io/">UBG 76</a>
+                    <a href="#" class="game-link" data-link="https://unbannedgames.io/?utm_source=ubghub.org&utm_medium=referral&utm_campaign=ubghub.org">Unbanned Games</a>
+                    <a href="#" class="game-link" data-link="httpsa://yoosfuhl.com/games/">Yoosfuhl</a>
+                    <a href="#" class="game-link" data-link="https://zxsgames.vip">ZXSGames</a>
+                </div>
+            </div>
+            
+            <div id="home-view">
+                <h1 class="led-text" style="font-size: 2.5em; margin-bottom: 20px;">
+                    🏠 Welcome to SharksHub Dashboard
+                </h1>
+                <p style="color: rgba(255, 255, 255, 0.7);">
+                    Use the navigation to explore different views.
+                </p>
+            </div>
+
+            <div id="sharkhub-18-view" style="display: none; text-align: center; padding-top: 50px;">
+                <div id="age-gate">
+                    <h2 class="led-text" style="font-size: 2.2em; margin-bottom: 30px;">Are you 18 or older?</h2>
+                    <p style="color: rgba(255, 255, 255, 0.7); margin-bottom: 40px;">This section is intended for mature audiences.</p>
+                    <div style="display: flex; justify-content: center; gap: 20px;">
+                        <button class="choice-button" id="age-yes-btn">Yes, I am</button>
+                        <button class="choice-button" id="age-no-btn">No, take me back</button>
+                    </div>
+                </div>
+
+                <div id="sharkhub-18-content" style="display: none; flex-direction: column; align-items: center;">
+                    <h1 class="led-text" style="font-size: 2.5em; margin-bottom: 40px;">
+                        🔥 18+ SharkHub
+                    </h1>
+                    <div class="shark-option led-box" id="gura-gura-btn">Gura Gura Shark 🤤</div>
+                    <p class="coming-soon-joke">(...more "sharks" coming soon... maybe 🤫)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="zoneout-overlay">
+        <div id="zoneout-content">
+            <h1 id="zoneout-clock" class="led-text">00:00:00</h1>
+            <h2 id="zoneout-text" class="led-text">Your Test Has Been Turned In</h2>
+            <button id="zoneout-go-back-btn">Go Back</button>
+        </div>
+    </div>
+
+    <div id="zoneout-modal" class="custom-neon-modal" style="display: none;">
+        <h3 class="led-text">ZoneOut Time</h3>
+        <div class="modal-option active" data-value="0">Never</div>
+        <div class="modal-option" data-value="10000">10 Seconds</div>
+        <div class="modal-option" data-value="30000">30 Seconds</div>
+        <div class="modal-option" data-value="60000">1 Minute</div>
+        <div class="modal-option" data-value="300000">5 Minutes</div>
+        <button id="zoneout-modal-close" class="setting-button clear-btn" style="margin-right: 0;">Cancel</button>
+    </div>
+
+
+    <script>
+        // --- JAVASCRIPT LOGIC (From Sharks Hub) ---
+        
+        const navLinks = document.querySelectorAll(".nav-links li");
+        const homeLink = document.getElementById("home-link");
+        const settingsLink = document.getElementById("settings-link");
+        const browserLink = document.getElementById("browser-link");
+        const partnerLink = document.getElementById("partner-link");
+        const gamesLink = document.getElementById("games-link");
+        const updatesPopup = document.getElementById("updates-popup");
+        const popupOverlay = document.getElementById("popup-overlay");
+        const updatesSettingsBox = document.getElementById("updates-settings-box");
+
+        // --- ⭐️ NEWLY ADDED/MODIFIED VARIABLES ⭐️ ---
+        const contactPopup = document.getElementById("contact-popup");
+        const contactSettingsBox = document.getElementById("contact-settings-box");
+        const contactPopupCloseBtn = contactPopup.querySelector('.close-button');
+        const partnerSettingsBox = document.getElementById("partner-settings-box");
+        
+        // Loader subtext
+        const loaderSubtext = document.getElementById("loader-subtext");
+        const subtextOptions = [
+            "CHRIS SHUT UP",
+            "Join Our Discord For SneakPeaks",
+            "Dont Forget To Change Your Panic Key😉",
+            "Creds To DogeV4",
+            "Chris You PMO",
+            "All Organized And Set Up",
+            "Join SharksHub Today",
+            "Fluff You Man",
+            "Made This With One Hand 😉 (jk)",
+            "Gawr Gura Is Fine",
+            "We Love Wednesday Adams 😋",
+            "Report Issues To Us In Settings",
+            "WE LOVE MR ROBINSON",
+            "N🧊",
+            // ⭐️ Messages from new request
+            "MRBEAST GIMME SUM MONEH",
+            "I See Rainbows",
+            "67 Is Cringe",
+            "Anything But The Work They Said",
+            "I Just Heard Boom Boom Boom",
+            "MAMMA MIA SPICEAREA",
+            "Did You Hear The Rumor About Butter... Im Not Gonna Spread It (Cringe)",
+            "I Love School (pleh)",
+            "Chris Can Type The Rest Of These Fr"
+        ];
+
+        // ZoneOut & Panic Key Elements
+        const zoneoutOverlay = document.getElementById("zoneout-overlay");
+        const zoneoutClock = document.getElementById("zoneout-clock");
+        const zoneoutGoBackButton = document.getElementById("zoneout-go-back-btn");
+        
+        // ⭐️ NEW: Custom ZoneOut Modal Elements
+        const zoneoutModal = document.getElementById("zoneout-modal");
+        const zoneoutButton = document.getElementById("zoneout-button");
+        const zoneoutButtonLabel = document.getElementById("zoneout-button-label");
+        const zoneoutModalCloseBtn = document.getElementById("zoneout-modal-close");
+        const zoneoutModalOptions = document.querySelectorAll("#zoneout-modal .modal-option");
+        
+        const setPanicKeyBtn = document.getElementById("set-panic-key-btn");
+        const clearPanicKeyBtn = document.getElementById("clear-panic-key-btn");
+        const panicKeyDisplay = document.getElementById("panic-key-display");
+        
+        let inactivityTimer = null;
+        let zoneOutTime = 0; // Default: Never
+        let clockInterval = null;
+        let panicKey = null;
+        let isSettingPanicKey = false;
+        let tempPanicKey = null;
+        let panicKeyTimer = null; // ⭐️ Timer for setting panic key
+        // --- ⭐️ END OF NEW VARIABLES ⭐️ ---
+        
+        const DOGEV4_URL = 'https://nathansv4.vercel.app/mobile.html';
+        const VOID_NETWORK_URL = 'https://voidnetwork.space/?utm_source=ubghub.org&utm_medium=referral&utm_campaign=ubghub.org';
+        const dogePartnerLinks = document.querySelectorAll(".doge-v4-link");
+        const voidPartnerLinks = document.querySelectorAll(".void-network-link");
+        const galaxyCanvas = document.getElementById("galaxy-canvas");
+        const ctxGalaxy = galaxyCanvas.getContext("2d");
+        const browserView = document.getElementById("browser-view");
+        const urlInput = document.getElementById("url-input");
+        const goButton = document.getElementById("go-button");
+        const contentFrame = document.getElementById("content-frame");
+        const loadingIndicator = document.getElementById("loading-indicator");
+        const fullscreenButton = document.getElementById("fullscreen-button");
+        const overlay = document.getElementById("overlay");
+        let originalUrl = urlInput.value.trim();
+        const homeView = document.getElementById("home-view");
+        const settingsView = document.getElementById("settings-view");
+        const partnerView = document.getElementById("partner-view");
+        const gamesView = document.getElementById("games-view");
+        let animationFrameGalaxy = null;
+        const sidebar = document.querySelector(".sidebar");
+        const sidebarBtn = document.querySelector(".logo-details .bx-menu");
+
+        const gameChoiceModal = document.getElementById('game-choice-modal');
+        const choiceOpenBrowserBtn = document.getElementById('choice-open-browser');
+        const choiceOpenNewTabBtn = document.getElementById('choice-open-new-tab');
+        const gameChoiceCloseBtn = document.getElementById('game-choice-close-btn');
+        let selectedGameUrl = '';
+
+        const sharkhub18Link = document.getElementById('sharkhub-18-link');
+        const sharkhub18View = document.getElementById('sharkhub-18-view');
+        const ageGate = document.getElementById('age-gate');
+        const ageYesBtn = document.getElementById('age-yes-btn');
+        const ageNoBtn = document.getElementById('age-no-btn');
+        const sharkhub18Content = document.getElementById('sharkhub-18-content');
+        const guraJokeModal = document.getElementById('gura-joke-modal');
+        const guraJokeCloseBtn = document.getElementById('gura-joke-close-btn');
+        const guraGuraBtn = document.getElementById('gura-gura-btn');
+
+        let previousView = { element: homeView, name: 'home' };
+
+        // Canvas size
+        function resizeCanvas() {
+            galaxyCanvas.width = window.innerWidth;
+            galaxyCanvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener("resize", resizeCanvas);
+
+        // --- ANIMATION START/STOP CONTROLES ---
+        function stopAllAnimations() {
+            if (animationFrameGalaxy) cancelAnimationFrame(animationFrameGalaxy);
+        }
+
+        function startGalaxyAnimation() {
+            stopAllAnimations();
+            galaxyCanvas.style.display = 'block';
+            drawGalaxy();
+        }
+
+        // --- GALAXY ANIMATION (Home) ---
+        let counterGalaxy = 100;
+        let parity_flag = 0;
+
+        function drawPoints(i, parity_flag, counter) {
+            let radial_offset = counter / Math.cos(counter / i) + parity_flag * (counter / 2 + i % counter);
+            let angular_phase = counter / 9 + i * i;
+            let x_position = galaxyCanvas.width / 2 + radial_offset * Math.sin(angular_phase) * Math.cos(!parity_flag * i / counter);
+            let y_position = galaxyCanvas.height / 2 + radial_offset * Math.cos(angular_phase + parity_flag * 2);
+            let point_size = 1 - Math.cos(angular_phase);
+            ctxGalaxy.strokeStyle = '#ffffff';
+            ctxGalaxy.lineWidth = point_size;
+            ctxGalaxy.beginPath();
+            ctxGalaxy.arc(x_position, y_position, 1, 0, Math.PI * 2);
+            ctxGalaxy.stroke();
+        }
+
+        function drawGalaxy() {
+            ctxGalaxy.fillStyle = '#000000';
+            ctxGalaxy.fillRect(0, 0, galaxyCanvas.width, galaxyCanvas.height);
+            counterGalaxy += 0.01;
+            for (let i = 2000; i > 0; i -= 2) {
+                parity_flag = 0;
+                drawPoints(i, parity_flag, counterGalaxy);
+            }
+            for (let i = 1999; i > 0; i -= 2) {
+                parity_flag = 1;
+                drawPoints(i, parity_flag, counterGalaxy);
+            }
+            animationFrameGalaxy = requestAnimationFrame(drawGalaxy);
+        }
+
+        // Sidebar and Menu Button Toggle Logic
+        sidebarBtn.addEventListener("click", () => {
+            sidebar.classList.toggle("close");
+        });
+
+        // --- ⭐️ NEW: ZONEOUT (INACTIVITY) FUNCTIONS ---
+        function updateZoneOutClock() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString(undefined, {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            zoneoutClock.textContent = timeString;
+        }
+
+        function showZoneOutScreen() {
+            if (zoneoutOverlay.style.display === 'flex') return; // Already visible
+            
+            zoneoutOverlay.style.display = 'flex';
+            setTimeout(() => zoneoutOverlay.style.opacity = '1', 10); // Fade in
+            
+            updateZoneOutClock(); // Show time immediately
+            clockInterval = setInterval(updateZoneOutClock, 1000); // Start clock
+            
+            // Hide all popups when ZoneOut triggers
+            if (updatesPopup) updatesPopup.style.display = 'none';
+            if (contactPopup) contactPopup.style.display = 'none';
+            if (gameChoiceModal) gameChoiceModal.style.display = 'none';
+            if (guraJokeModal) guraJokeModal.style.display = 'none';
+            if (zoneoutModal) zoneoutModal.style.display = 'none'; // ⭐️ Hide new modal
+            if (popupOverlay) popupOverlay.style.display = 'none';
+        }
+
+        function hideZoneOutScreen() {
+            zoneoutOverlay.style.opacity = '0';
+            setTimeout(() => zoneoutOverlay.style.display = 'none', 500); // Fade out
+            
+            if (clockInterval) clearInterval(clockInterval); // Stop clock
+            clockInterval = null;
+            
+            resetInactivityTimer(); // Restart timer
+        }
+
+        function resetInactivityTimer() {
+            clearTimeout(inactivityTimer);
+            if (zoneOutTime > 0) { // Only set timer if it's not "Never"
+                inactivityTimer = setTimeout(showZoneOutScreen, zoneOutTime);
+            }
+        }
+        
+        // --- ⭐️ NEW: PANIC KEY FUNCTIONS (with Timeout) ---
+        // ⭐️ BUG FIX: Replaced all template literals (`) with standard strings (+)
+        function setKeyStep1(e) {
+            if (!isSettingPanicKey) return; // Failsafe
+            
+            tempPanicKey = e.key;
+            panicKeyDisplay.textContent = 'Press "' + tempPanicKey + '" again to confirm...';
+            panicKeyDisplay.classList.remove('failed');
+            
+            window.removeEventListener('keydown', setKeyStep1); // Remove this listener
+            window.addEventListener('keydown', setKeyStep2);   // Add the next one
+        }
+        
+        function setKeyStep2(e) {
+            if (!isSettingPanicKey) return; // Failsafe
+            
+            if (panicKeyTimer) clearTimeout(panicKeyTimer); // Success/Fail, clear timer
+            
+            if (e.key === tempPanicKey) {
+                panicKey = tempPanicKey;
+                panicKeyDisplay.textContent = 'Current: ' + panicKey;
+                panicKeyDisplay.classList.remove('failed');
+            } else {
+                panicKeyDisplay.textContent = "Keys didn't match. Try again.";
+                panicKeyDisplay.classList.add('failed');
+            }
+            
+            isSettingPanicKey = false;
+            tempPanicKey = null;
+            window.removeEventListener('keydown', setKeyStep2); // Remove this listener
+        }
+        
+        function cancelPanicKeySet(message) {
+            if (panicKeyTimer) clearTimeout(panicKeyTimer);
+            isSettingPanicKey = false;
+            tempPanicKey = null;
+            
+            panicKeyDisplay.textContent = message;
+            
+            // ⭐️ BUG FIX: Replaced template literal
+            if (message !== 'Current: ' + (panicKey || 'None')) {
+                panicKeyDisplay.classList.add('failed');
+            } else {
+                panicKeyDisplay.classList.remove('failed');
+            }
+            
+            window.removeEventListener('keydown', setKeyStep1);
+            window.removeEventListener('keydown', setKeyStep2);
+        }
+
+        // --- POPUP FUNCTIONS ---
+        function showUpdatesPopup() {
+            if (popupOverlay && updatesPopup) {
+                popupOverlay.style.display = 'block';
+                updatesPopup.style.display = 'block';
+                document.body.style.opacity = '1';
+            }
+        }
+        
+        function showContactPopup() {
+            if (popupOverlay && contactPopup) {
+                popupOverlay.style.display = 'block';
+                contactPopup.style.display = 'block';
+                document.body.style.opacity = '1';
+            }
+        }
+        
+        function closeContactPopup() {
+            if (popupOverlay && contactPopup) {
+                contactPopup.style.display = 'none';
+                
+                const gameChoiceOpen = gameChoiceModal && gameChoiceModal.style.display === 'block';
+                const guraJokeOpen = guraJokeModal && guraJokeModal.style.display === 'block';
+                const updatesOpen = updatesPopup && updatesPopup.style.display === 'block';
+                const zoneoutOpen = zoneoutModal && zoneoutModal.style.display === 'flex'; // ⭐️ Added check
+
+                if (!gameChoiceOpen && !guraJokeOpen && !updatesOpen && !zoneoutOpen) { // ⭐️ Added check
+                    popupOverlay.style.display = 'none';
+                }
+            }
+        }
+
+        function closeUpdatesPopup() {
+            if (popupOverlay && updatesPopup) {
+                updatesPopup.style.display = 'none';
+                sessionStorage.setItem('sharksHubUpdatesSeen', 'true'); 
+                document.body.style.opacity = '1'; 
+
+                const gameChoiceOpen = gameChoiceModal && gameChoiceModal.style.display === 'block';
+                const guraJokeOpen = guraJokeModal && guraJokeModal.style.display === 'block';
+                const contactOpen = contactPopup && contactPopup.style.display === 'block';
+                const zoneoutOpen = zoneoutModal && zoneoutModal.style.display === 'flex'; // ⭐️ Added check
+
+                if (!gameChoiceOpen && !guraJokeOpen && !contactOpen && !zoneoutOpen) { // ⭐️ Added check
+                    popupOverlay.style.display = 'none';
+                }
+            }
+        }
+        
+        function showGuraJoke() {
+            if (popupOverlay && guraJokeModal) {
+                popupOverlay.style.display = 'block';
+                guraJokeModal.style.display = 'block';
+            }
+        }
+
+        function closeGuraJoke() {
+            if (popupOverlay && guraJokeModal) {
+                guraJokeModal.style.display = 'none';
+                
+                const updatesOpen = updatesPopup && updatesPopup.style.display === 'block';
+                const gameChoiceOpen = gameChoiceModal && gameChoiceModal.style.display === 'block';
+                const contactOpen = contactPopup && contactPopup.style.display === 'block';
+                const zoneoutOpen = zoneoutModal && zoneoutModal.style.display === 'flex'; // ⭐️ Added check
+
+                if (!updatesOpen && !gameChoiceOpen && !contactOpen && !zoneoutOpen) { // ⭐️ Added check
+                    popupOverlay.style.display = 'none';
+                }
+            }
+        }
+
+        window.closeUpdatesPopup = closeUpdatesPopup;
+        
+        // --- DOMContentLoaded Listeners ---
+        window.addEventListener('DOMContentLoaded', () => {
+             if (updatesSettingsBox) {
+                updatesSettingsBox.addEventListener('click', showUpdatesPopup);
+            }
+            
+            if (contactSettingsBox) {
+                contactSettingsBox.addEventListener('click', showContactPopup);
+            }
+            if (contactPopupCloseBtn) {
+                contactPopupCloseBtn.addEventListener('click', closeContactPopup);
+            }
+            if (partnerSettingsBox) {
+                partnerSettingsBox.addEventListener('click', () => {
+                    showView(partnerView, 'partner');
+                });
+            }
+            
+            // ⭐️ --- NEW ZoneOut & Panic Listeners ---
+            if (zoneoutGoBackButton) {
+                zoneoutGoBackButton.addEventListener('click', hideZoneOutScreen);
+            }
+            
+            // ⭐️ DEPRECATED: Old Select Listener
+            // if (zoneoutSelect) { ... }
+            
+            if (setPanicKeyBtn) {
+                setPanicKeyBtn.addEventListener('click', () => {
+                    if(isSettingPanicKey) return; 
+                    isSettingPanicKey = true;
+                    tempPanicKey = null;
+                    panicKeyDisplay.textContent = "Press a key to set...";
+                    panicKeyDisplay.classList.remove('failed');
+                    
+                    window.addEventListener('keydown', setKeyStep1);
+                    
+                    // ⭐️ Start 5-second timeout
+                    if (panicKeyTimer) clearTimeout(panicKeyTimer);
+                    panicKeyTimer = setTimeout(() => {
+                        if (isSettingPanicKey) { // Check if we're still in this state
+                            cancelPanicKeySet("Timed out. Try again.");
+                        }
+                    }, 5000);
+                });
+            }
+            
+            if (clearPanicKeyBtn) {
+                clearPanicKeyBtn.addEventListener('click', () => {
+                    panicKey = null;
+                    cancelPanicKeySet("Current: None");
+                });
+            }
+            // ⭐️ --- END NEW DOM LISTENERS ---
+
+            // --- ⭐️ NEW: Custom ZoneOut Modal Listeners ---
+            if (zoneoutButton) {
+                zoneoutButton.addEventListener('click', () => {
+                    // Highlight the currently active option
+                    zoneoutModalOptions.forEach(opt => {
+                        if (opt.dataset.value == zoneOutTime) {
+                            opt.classList.add('active');
+                        } else {
+                            opt.classList.remove('active');
+                        }
+                    });
+                    
+                    popupOverlay.style.display = 'block';
+                    zoneoutModal.style.display = 'flex';
+                });
+            }
+
+            function closeZoneoutModal() {
+                if (popupOverlay && zoneoutModal) {
+                    zoneoutModal.style.display = 'none';
+                    
+                    // Check if other popups are open before hiding overlay
+                    const gameChoiceOpen = gameChoiceModal && gameChoiceModal.style.display === 'block';
+                    const guraJokeOpen = guraJokeModal && guraJokeModal.style.display === 'block';
+                    const updatesOpen = updatesPopup && updatesPopup.style.display === 'block';
+                    const contactOpen = contactPopup && contactPopup.style.display === 'block';
+
+                    if (!gameChoiceOpen && !guraJokeOpen && !updatesOpen && !contactOpen) {
+                        popupOverlay.style.display = 'none';
+                    }
+                }
+            }
+
+            if (zoneoutModalCloseBtn) {
+                zoneoutModalCloseBtn.addEventListener('click', closeZoneoutModal);
+            }
+
+            zoneoutModalOptions.forEach(option => {
+                option.addEventListener('click', () => {
+                    const selectedValue = option.dataset.value;
+                    const selectedText = option.textContent;
+
+                    // Set the actual value
+                    zoneOutTime = parseInt(selectedValue, 10);
+                    
+                    // Update the button text
+                    if (zoneoutButtonLabel) {
+                        zoneoutButtonLabel.textContent = selectedText;
+                    }
+
+                    // ⭐️ Update 'active' class on new selection
+                    zoneoutModalOptions.forEach(opt => opt.classList.remove('active'));
+                    option.classList.add('active');
+                    
+                    // Reset the timer
+                    resetInactivityTimer();
+                    
+                    // Close the modal
+                    closeZoneoutModal();
+                });
+            });
+            // --- ⭐️ END: Custom ZoneOut Modal Listeners ---
+
+        });
+
+
+        // --- ACTIVE LINK INDICATOR FUNCTION ---
+        function setActiveLink(viewName) {
+            navLinks.forEach(li => {
+                const a = li.querySelector('a');
+                if (a) a.classList.remove('active-link');
+            });
+
+            const activeLi = document.querySelector('.nav-links li[data-view="' + viewName + '"]');
+            if (activeLi) {
+                const activeA = activeLi.querySelector('a');
+                if (activeA) activeA.classList.add('active-link');
+            }
+        }
+
+        // --- VIEW SWITCHING LOGIC ---
+        function showView(viewElement, viewName) {
+            
+            // ⭐️ NEW: Cancel panic key set if leaving settings
+            if (viewName !== 'settings' && isSettingPanicKey) {
+                // ⭐️ BUG FIX: Replaced template literal
+                cancelPanicKeySet('Current: ' + (panicKey || 'None'));
+            }
+            
+            if (viewName !== 'sharkhub-18') {
+                 if (homeView.style.display !== 'none') previousView = { element: homeView, name: 'home' };
+                 else if (browserView.style.display === 'flex') previousView = { element: browserView, name: 'browser' };
+                 else if (partnerView.style.display !== 'none') previousView = { element: partnerView, name: 'partner' };
+                 else if (gamesView.style.display !== 'none') previousView = { element: gamesView, name: 'games' };
+                 else if (settingsView.style.display !== 'none') previousView = { element: settingsView, name: 'settings' };
+            }
+
+            homeView.style.display = 'none';
+            settingsView.style.display = 'none';
+            browserView.style.display = 'none';
+            partnerView.style.display = 'none';
+            gamesView.style.display = 'none';
+            sharkhub18View.style.display = 'none';
+
+            setActiveLink(viewName);
+            stopAllAnimations();
+
+            if (viewElement === homeView) {
+                galaxyCanvas.style.display = 'block';
+                startGalaxyAnimation();
+                overlay.style.background = 'rgba(0, 0, 0, 0.7)';
+            } else {
+                galaxyCanvas.style.display = 'none';
+                overlay.style.background = '#1a1a1a';
+            }
+
+            if (viewElement) {
+                viewElement.style.display = (viewElement === browserView) ? 'flex' : 'block';
+                if (viewElement === sharkhub118View) {
+                    ageGate.style.display = 'block';
+                    sharkhub18Content.style.display = 'none';
+                }
+            }
+            
+            sidebar.classList.remove('hidden');
+            overlay.classList.remove('full-screen-mode');
+        }
+
+        // --- FULLSCREEN TOGGLE LOGIC ---
+        function toggleFullscreen() {
+            const targetElement = contentFrame;
+            const isFullscreen = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
+
+            if (isFullscreen) {
+                if (document.exitFullscreen) document.exitFullscreen();
+                else if (document.mozCancelFullScreen) document.mozCancelFullScreen();
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+                else if (document.msExitFullscreen) document.msExitFullscreen();
+            } else {
+                if (targetElement.requestFullscreen) targetElement.requestFullscreen();
+                else if (targetElement.mozRequestFullScreen) targetElement.mozRequestFullScreen();
+                else if (targetElement.webkitRequestFullscreen) targetElement.webkitRequestFullscreen();
+                else if (targetElement.msRequestFullscreen) targetElement.msRequestFullscreen();
+            }
+        }
+
+        document.addEventListener('fullscreenchange', (event) => {
+            const isFullscreen = document.fullscreenElement === contentFrame;
+            if (isFullscreen) {
+                sidebar.classList.add('hidden');
+                overlay.classList.add('full-screen-mode');
+                fullscreenButton.textContent = "Fullscreen: ON";
+                fullscreenButton.style.backgroundColor = "#ff4500";
+            } else {
+                sidebar.classList.remove('hidden');
+                overlay.classList.remove('full-screen-mode');
+                fullscreenButton.textContent = "Fullscreen: OFF";
+                fullscreenButton.style.backgroundColor = "#007bff";
+            }
+        });
+        fullscreenButton.addEventListener('click', toggleFullscreen);
+
+
+        // --- BROWSER FUNCTIONALITY ---
+        function loadUrl() {
+            let url = urlInput.value.trim();
+            originalUrl = url;
+
+            if (url.toLowerCase().startsWith("duckduckgo ")) {
+                const query = url.substring("duckduckgo ".length).trim();
+                if (query) {
+                    url = 'https://duckduckgo.com/?q=' + encodeURIComponent(query);
+                    urlInput.value = url;
+                }
+            }
+            if (!url.match(/^(http|https):\/\//i) && url.length > 0 && url !== 'about:blank') {
+                url = 'https://' + url;
+            }
+            loadingIndicator.style.display = 'flex';
+            contentFrame.src = url;
+        }
+
+        contentFrame.onload = function () {
+            loadingIndicator.style.display = 'none';
+        };
+
+        // --- PARTNER LINK HANDLERS ---
+        function handleDogeV4Click(e) {
+            e.preventDefault();
+            showView(browserView, 'browser');
+            urlInput.value = DOGEV4_URL;
+            loadUrl();
+        }
+
+        function handleVoidNetworkClick(e) {
+            e.preventDefault();
+            showView(browserView, 'browser');
+            urlInput.value = VOID_NETWORK_URL;
+            loadUrl();
+        }
+
+        dogePartnerLinks.forEach(link => link.addEventListener('click', handleDogeV4Click));
+        voidPartnerLinks.forEach(link => link.addEventListener('click', handleVoidNetworkClick));
+
+        // --- GAME LINK HANDLERS (UPDATED) ---
+        const allGameLinks = document.querySelectorAll(".game-link");
+
+        function closeGameChoiceModal() {
+            if (popupOverlay && gameChoiceModal) {
+                gameChoiceModal.style.display = 'none';
+                selectedGameUrl = '';
+                
+                const updatesOpen = updatesPopup && updatesPopup.style.display === 'block';
+                const guraJokeOpen = guraJokeModal && guraJokeModal.style.display === 'block';
+                const contactOpen = contactPopup && contactPopup.style.display === 'block';
+                const zoneoutOpen = zoneoutModal && zoneoutModal.style.display === 'flex'; // ⭐️ Added check
+
+                if (!updatesOpen && !guraJokeOpen && !contactOpen && !zoneoutOpen) { // ⭐️ Added check
+                    popupOverlay.style.display = 'none';
+                }
+            }
+        }
+
+        function openGameInBrowser() {
+            if (!selectedGameUrl) return;
+            showView(browserView, 'browser');
+            urlInput.value = selectedGameUrl;
+            loadUrl();
+            closeGameChoiceModal();
+        }
+
+        function openGameInNewTab() {
+            if (!selectedGameUrl) return;
+            const newWindow = window.open();
+
+            if (newWindow) {
+                const doc = newWindow.document;
+                const html = doc.documentElement;
+                const body = doc.body;
+
+                html.style.margin = '0';
+                html.style.padding = '0';
+                html.style.width = '100%';
+                html.style.height = '100%';
+                
+                body.style.margin = '0';
+                body.style.padding = '0';
+                body.style.width = '100%';
+                body.style.height = '100%';
+                body.style.overflow = 'hidden';
+
+                body.innerHTML = '';
+                const iframe = doc.createElement('iframe');
+                iframe.style.border = 'none';
+                iframe.style.width = '100%';
+                iframe.style.height = '100%';
+                iframe.style.margin = '0';
+                iframe.style.padding = '0';
+                iframe.src = selectedGameUrl;
+                body.appendChild(iframe);
+            } else {
+                // Cannot use alert()
+                console.error("Popup Blocker detected! Please allow popups.");
+            }
+            closeGameChoiceModal();
+        }
+
+        function handleGameLinkClick(e) {
+            e.preventDefault();
+            const originalUrl = e.currentTarget.dataset.link;
+            if (originalUrl && originalUrl.length > 0) {
+                selectedGameUrl = originalUrl;
+                popupOverlay.style.display = 'block';
+                gameChoiceModal.style.display = 'block';
+            }
+        }
+
+        allGameLinks.forEach(link => link.addEventListener('click', handleGameLinkClick));
+
+        // --- SIDEBAR LINK LISTENERS ---
+        settingsLink.addEventListener('click', (e) => { e.preventDefault(); showView(settingsView, 'settings'); });
+        partnerLink.addEventListener('click', (e) => { e.preventDefault(); showView(partnerView, 'partner'); });
+        gamesLink.addEventListener('click', (e) => { e.preventDefault(); showView(gamesView, 'games'); });
+        sharkhub18Link.addEventListener('click', (e) => { e.preventDefault(); showView(sharkhub18View, 'sharkhub-18'); });
+        browserLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            showView(browserView, 'browser');
+            if (contentFrame.src !== urlInput.value) loadUrl();
+        });
+        homeLink.addEventListener('click', (e) => { e.preventDefault(); showView(homeView, 'home'); });
+        
+        // --- BROWSER BUTTON LISTENERS ---
+        goButton.addEventListener('click', loadUrl);
+        urlInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') loadUrl(); });
+        
+        // --- GAME CHOICE MODAL LISTENERS ---
+        choiceOpenBrowserBtn.addEventListener('click', openGameInBrowser);
+        choiceOpenNewTabBtn.addEventListener('click', openGameInNewTab);
+        gameChoiceCloseBtn.addEventListener('click', closeGameChoiceModal);
+
+        // --- 18+ VIEW LISTENERS ---
+        ageNoBtn.addEventListener('click', () => { showView(previousView.element, previousView.name); });
+        ageYesBtn.addEventListener('click', () => {
+            ageGate.style.display = 'none';
+            sharkhub18Content.style.display = 'flex';
+        });
+        guraGuraBtn.addEventListener('click', showGuraJoke);
+        guraJokeCloseBtn.addEventListener('click', closeGuraJoke);
+
+        // --- OVERLAY CLICK LISTENER ---
+        popupOverlay.addEventListener('click', () => {
+            if (gameChoiceModal.style.display === 'block') closeGameChoiceModal();
+            
+            // 🎨--- JAVASCRIPT FIX ---🎨
+            if (guraJokeModal.style.display === 'block') closeGuraJoke(); // Was closeGGuraJoke()
+            // 🎨--- END OF FIX ---🎨
+            
+            if (contactPopup.style.display === 'block') closeContactPopup();
+            if (zoneoutModal.style.display === 'flex') closeZoneoutModal(); // ⭐️ Added check
+            // Does NOT close updates popup
+        });
+
+        // --- ⭐️ GLOBAL ACTIVITY LISTENERS ⭐️ ---
+        window.addEventListener('mousemove', resetInactivityTimer);
+        window.addEventListener('touchstart', resetInactivityTimer);
+        window.addEventListener('keydown', (e) => {
+            // Priority 1: Check for Panic Key
+            // Do not trigger if we are in the process of setting a key!
+            if (!isSettingPanicKey && panicKey !== null && e.key === panicKey) {
+                showZoneOutScreen();
+                return; // Stop further execution
+            }
+            
+            // Priority 2: Reset Inactivity Timer
+            resetInactivityTimer();
+            
+            // Priority 3: Do nothing *else* if we are setting a key
+            // (The separate 'setKeyStep1/2' listeners will handle it)
+            if (isSettingPanicKey) {
+                e.preventDefault(); // Stop key from doing anything else
+                return;
+            }
+        });
+
+        // --- NEW LOADER LOGIC ---
+        window.onload = function () {
+            // ⭐️ Set random loader text
+            if (loaderSubtext) {
+                loaderSubtext.textContent = subtextOptions[Math.floor(Math.random() * subtextOptions.length)];
+            }
+            
+            const loaderWrapper = document.getElementById("loader-wrapper");
+            
+            setTimeout(function() {
+                if (loaderWrapper) {
+                    loaderWrapper.style.opacity = '0';
+                    setTimeout(() => {
+                        loaderWrapper.style.display = 'none';
+                    }, 500);
+
+                    setTimeout(function() {
+                        showUpdatesPopup(); 
+                        loadUrl(); 
+                        showView(homeView, 'home');
+                        
+                        // ⭐️ Start the first inactivity timer
+                        resetInactivityTimer();
+                        
+                    }, 250);
+                }
+            }, 4000); // 4s animation
+        }
+    </script>
+</body>
+
+</html>
